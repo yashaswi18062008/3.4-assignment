@@ -159,10 +159,25 @@ body {
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
 .search-form button:hover {
     background: var(--leaf);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px rgba(35, 75, 56, 0.16);
+}
+
+.search-form button:disabled {
+    cursor: wait;
+    opacity: 0.75;
+}
+
+.search-form button:focus-visible,
+.chip:focus-visible,
+.image-card a:focus-visible {
+    outline: 3px solid #94b99b;
+    outline-offset: 3px;
 }
 
 .search-form .clear-button {
@@ -216,11 +231,13 @@ body {
 
     font-size: 0.85rem;
     cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
 .chip:hover {
     border-color: var(--leaf);
     background: var(--soft-green);
+    transform: translateY(-2px);
 }
 
 /* Results Heading */
@@ -252,14 +269,110 @@ body {
 /* Responsive Results Grid */
 .results-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
     gap: 22px;
 }
 
-/*
-  The grid is empty in Part 1.
-  Image cards will be added in Part 2.
-*/
+.image-card {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--white);
+    box-shadow: 0 5px 18px rgba(35, 75, 56, 0.06);
+    animation: card-fade-in 450ms ease both;
+    animation-delay: calc(var(--card-index, 0) * 55ms);
+    transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.image-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(35, 75, 56, 0.15);
+}
+
+.image-card a {
+    display: block;
+}
+
+.image-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--soft-green);
+    transition: transform 350ms ease;
+}
+
+.image-card img[hidden] {
+    display: none;
+}
+
+.image-unavailable {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    background: var(--soft-green);
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.image-card:hover img {
+    transform: scale(1.035);
+}
+
+.image-caption {
+    display: -webkit-box;
+    overflow: hidden;
+    min-height: 3.3em;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.loading-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 150px;
+    color: var(--leaf);
+    font-weight: 700;
+}
+
+.loading-state[hidden],
+.empty-state[hidden] {
+    display: none;
+}
+
+.spinner {
+    width: 25px;
+    height: 25px;
+    border: 3px solid var(--border);
+    border-top-color: var(--leaf);
+    border-radius: 50%;
+    animation: spin 750ms linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes card-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
 /* Empty State */
 .empty-state {
@@ -347,6 +460,7 @@ body {
 
     .search-form {
         flex-wrap: wrap;
+        gap: 8px;
     }
 
     .search-icon {
@@ -358,7 +472,11 @@ body {
     }
 
     .search-form button {
-        flex: 1;
+        flex: 1 1 auto;
+    }
+
+    .search-form .clear-button {
+        flex: 0 0 auto;
     }
 
     .categories {
@@ -377,14 +495,39 @@ body {
     }
 
     .results-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 20px;
-        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
+
+    .image-caption {
+        padding: 10px;
+        font-size: 0.8rem;
+    }
+
     .site-footer {
         flex-direction: column;
         align-items: center;
         text-align: center;
+    }
+}
+
+@media (max-width: 360px) {
+    .results-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-form .clear-button {
+        flex: 1 1 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }
